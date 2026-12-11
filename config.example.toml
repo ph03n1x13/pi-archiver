@@ -1,0 +1,57 @@
+# Pi Sec Archiver — Configuration
+# Copy to `config.toml` and chmod 600 on your Raspberry Pi 2.
+
+[storage]
+# Change this single path later (e.g. "/mnt/usb-vault/data") if you plug in a USB drive.
+data_dir = "./data"
+
+# Fixed editorial taxonomy. Folders with these exact names are maintained under data_dir.
+categories = [
+  "privacy",
+  "data-rights",
+  "breaches",
+  "journalism-safety",
+  "malware",
+  "security-tooling",
+  "inbox",
+]
+default_category = "inbox"
+
+# 8 GiB SD card protection thresholds (in MiB)
+disk_warn_free_mb = 500
+disk_min_free_mb = 150
+max_upload_mb = 50
+
+# Streaming URL bookmark metadata limits (reads only <head> title/description, never full body)
+url_fetch_max_bytes = 65536
+url_fetch_timeout_sec = 5
+
+[web]
+# Bind to 0.0.0.0 so devices on your home Wi-Fi/LAN can browse http://raspberrypi.local:8080
+# Do NOT port-forward this port on your home router.
+host = "0.0.0.0"
+port = 8080
+username = "journalist"
+password = "CHANGE_ME_TO_A_STRONG_LAN_PASSWORD"
+
+[telegram]
+enabled = true
+# Obtain from @BotFather on Telegram
+bot_token = ""
+# Strictly required: list ONLY your numeric Telegram user ID(s) (e.g. [123456789]).
+# Messages from any unlisted ID are silently dropped.
+allowed_user_ids = []
+poll_timeout = 25
+
+[gemini]
+# Google AI Studio free API key (used ONLY for category/tag/1-line-summary JSON routing).
+# Leave empty to run 100% offline/local-rules mode.
+api_key = ""
+model = "gemini-2.5-flash"
+timeout_sec = 12
+
+[opsec]
+# Any note, link, or file caption containing one of these tokens is marked Sensitive:
+# 1) Never sent to Gemini
+# 2) Never triggers outbound HTTP title-fetching on shared URLs (blocks canary URL leaks)
+markers = ["#local", "/vault", "#vault", "/local"]

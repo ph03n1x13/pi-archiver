@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Pi Sec Archiver — Research &amp; Vault Desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">Pi Sec Archiver</div>
+        <div class="brand-sub" id="status-pills">Loading...</div>
+      </div>
+
+      <div class="disk-card" id="disk-card">
+        <div class="disk-header">
+          <span>SD Card Storage</span>
+          <span id="disk-free-label">-- MiB free</span>
+        </div>
+        <div class="disk-bar-bg">
+          <div class="disk-bar-fill" id="disk-bar-fill"></div>
+        </div>
+        <div class="disk-meta" id="disk-meta">--</div>
+      </div>
+
+      <nav class="nav-section">
+        <div class="nav-heading">Views</div>
+        <button class="nav-btn active" data-view="all" id="nav-all">
+          <span>All Archive</span>
+          <span class="badge" id="count-all">0</span>
+        </button>
+        <button class="nav-btn" data-view="sensitive" id="nav-sensitive">
+          <span>🔒 OPSEC Vault (#local)</span>
+          <span class="badge badge-vault" id="count-sensitive">0</span>
+        </button>
+        <button class="nav-btn" data-view="fallback" id="nav-fallback">
+          <span>⚡ Local / Fallback</span>
+          <span class="badge" id="count-fallback">0</span>
+        </button>
+      </nav>
+
+      <nav class="nav-section">
+        <div class="nav-heading">Categories</div>
+        <div id="category-nav"></div>
+      </nav>
+
+      <div class="nav-section">
+        <div class="nav-heading">Top Tags</div>
+        <div class="tag-cloud" id="tag-cloud"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-full" id="btn-reindex" title="Reconcile on-disk Markdown folders with SQLite">
+          ↻ Sync Disk Folders
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Full-text search notes, URLs, filenames, tags... (press /)"
+            autocomplete="off"
+          >
+        </div>
+        <select id="type-filter" class="input-select" aria-label="Filter by item type">
+          <option value="">All types</option>
+          <option value="url">URLs</option>
+          <option value="note">Notes</option>
+          <option value="file">Files / Docs</option>
+        </select>
+        <button class="btn btn-primary" id="btn-toggle-composer">+ Quick Dump</button>
+      </header>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <!-- Quick Dump Composer -->
+      <section class="composer hidden" id="composer-panel">
+        <div class="composer-header">
+          <h2>Quick Dump (Note, News Link, or File)</h2>
+          <button class="btn-icon" id="btn-close-composer" aria-label="Close">&times;</button>
+        </div>
+        <form id="composer-form">
+          <textarea
+            id="comp-text"
+            rows="3"
+            placeholder="Paste a URL, research note, or file caption... (Tip: include #local to bypass Gemini &amp; external URL probes)"
+          ></textarea>
+
+          <div class="composer-row">
+            <div class="file-picker-wrap">
+              <label class="file-label" for="comp-file">
+                📎 Attach PDF / DOC / PNG (optional):
+              </label>
+              <input type="file" id="comp-file">
+            </div>
+          </div>
+
+          <div class="composer-controls">
+            <select id="comp-category" class="input-select">
+              <option value="">Category: Auto (Gemini / Rules)</option>
+            </select>
+            <input
+              type="text"
+              id="comp-tags"
+              class="input-text"
+              placeholder="Optional tags (comma-separated)"
+            >
+            <label class="checkbox-label vault-toggle">
+              <input type="checkbox" id="comp-sensitive">
+              <span>🔒 Local OPSEC Vault (Skip Gemini)</span>
+            </label>
+            <button type="submit" class="btn btn-primary" id="btn-submit-dump">Archive Item</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Active Filter Bar -->
+      <div class="filter-status" id="filter-status">
+        <span id="results-summary">0 items</span>
+        <button class="btn-link hidden" id="btn-clear-filters">Clear filters</button>
+      </div>
+
+      <!-- Item Feed -->
+      <section class="item-list" id="item-list"></section>
+
+      <div class="pagination" id="pagination">
+        <button class="btn btn-secondary" id="btn-prev" disabled>&larr; Newer</button>
+        <span id="page-indicator">Page 1</span>
+        <button class="btn btn-secondary" id="btn-next" disabled>Older &rarr;</button>
+      </div>
+    </main>
+
+    <!-- Detail & Edit Inspector Drawer -->
+    <aside class="inspector hidden" id="inspector">
+      <div class="inspector-header">
+        <div>
+          <span class="type-pill" id="insp-type">note</span>
+          <span class="vault-pill hidden" id="insp-vault-badge">🔒 LOCAL VAULT</span>
+        </div>
+        <button class="btn-icon" id="btn-close-inspector" aria-label="Close inspector">&times;</button>
+      </div>
+
+      <div class="inspector-body">
+        <div class="meta-box" id="insp-links-box"></div>
+
+        <form id="inspector-form">
+          <input type="hidden" id="insp-id">
+
+          <label class="field-label" for="insp-title">Title</label>
+          <input type="text" id="insp-title" class="input-text" required>
+
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="insp-category">Category (moves disk folder)</label>
+              <select id="insp-category" class="input-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="insp-tags">Tags (comma-separated)</label>
+              <input type="text" id="insp-tags" class="input-text">
+            </div>
+          </div>
+
+          <label class="field-label" for="insp-summary">One-Line Summary</label>
+          <input type="text" id="insp-summary" class="input-text">
+
+          <label class="field-label" for="insp-note">Journalist Notes</label>
+          <textarea id="insp-note" rows="8"></textarea>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="insp-sensitive">
+            <span>🔒 Mark as Sensitive / Local OPSEC Vault</span>
+          </label>
+
+          <div class="inspector-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-secondary" id="btn-reclassify" title="Ask Gemini to classify &amp; summarize">
+              🤖 Re-run AI
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-delete">Delete</button>
+          </div>
+        </form>
+
+        <details class="raw-md-details">
+          <summary>On-Disk Markdown &amp; File Path</summary>
+          <div class="mono-meta" id="insp-disk-paths"></div>
+          <pre class="raw-md-pre" id="insp-markdown"></pre>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

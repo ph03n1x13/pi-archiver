@@ -1,0 +1,27 @@
+[Unit]
+Description=Pi Sec Archiver (Telegram Bot + LAN Research Vault)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=archiver
+Group=archiver
+WorkingDirectory=/opt/pi-sec-archiver
+Environment=ARCHIVER_CONFIG=/etc/pi-sec-archiver/config.toml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/pi-sec-archiver/main.py --config /etc/pi-sec-archiver/config.toml
+Restart=on-failure
+RestartSec=5
+
+# Raspberry Pi 2 (1 GB RAM) memory ceiling & process hardening
+MemoryHigh=128M
+MemoryMax=180M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pi-sec-archiver
+
+[Install]
+WantedBy=multi-user.target

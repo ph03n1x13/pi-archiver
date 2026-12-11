@@ -1,0 +1,21 @@
+# Secrets & local runtime config
+config.toml
+.env
+.env.*
+
+# Archive storage & SQLite WAL files
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*~
