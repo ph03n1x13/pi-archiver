@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="Pi Archiver Web UI Themes Preview: Dark, Light, 90s, Matrix, and System">
+  <defs>
+    <pattern id="grid-90s" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(74,222,128,0.08)" stroke-width="1"/>
+    </pattern>
+    <style>
+      .lbl  { font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0.7px; }
+      .ui-t { font: 700 10.5px system-ui, -apple-system, Segoe UI, sans-serif; }
+      .ui-m { font: 500 9px system-ui, -apple-system, Segoe UI, sans-serif; }
+      .ui-c { font: 600 8.5px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Showcase Container -->
+  <rect x="1" y="1" width="898" height="328" rx="14" fill="#0f1419" stroke="#2a3646" stroke-width="1.5"/>
+
+  <!-- Top Header Strip -->
+  <text x="24" y="27" class="lbl" fill="#8b9bb0">WEB UI THEMES</text>
+  <rect x="738" y="12" width="138" height="20" rx="10" fill="#161d26" stroke="#2a3646" stroke-width="1"/>
+  <circle cx="751" cy="22" r="4" fill="#e6edf3"/>
+  <path d="M751 18 A4 4 0 0 1 751 26 Z" fill="#38bdf8"/>
+  <text x="762" y="25" class="ui-c" fill="#cbd5e1">+ System (Auto OS)</text>
+
+  <!-- ==================== 1. DARK (Top-Left) ==================== -->
+  <g transform="translate(24, 42)">
+    <rect width="414" height="128" rx="8" fill="#0f1419" stroke="#2a3646" stroke-width="1.2"/>
+    <!-- Sidebar -->
+    <rect x="0.6" y="0.6" width="102" height="126.8" rx="7" fill="#161d26"/>
+    <line x1="102" y1="0" x2="102" y2="128" stroke="#2a3646" stroke-width="1"/>
+    <rect x="10" y="10" width="16" height="16" rx="4" fill="#1d2836" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="31" y="22" class="ui-t" fill="#e6edf3">Pi Archiver</text>
+    <!-- SD Bar -->
+    <rect x="10" y="34" width="82" height="16" rx="4" fill="#1d2632" stroke="#2a3646" stroke-width="0.8"/>
+    <rect x="15" y="42" width="72" height="4" rx="2" fill="#0b0f14"/>
+    <rect x="15" y="42" width="32" height="4" rx="2" fill="#38bdf8"/>
+    <!-- Nav -->
+    <rect x="10" y="58" width="82" height="16" rx="4" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.4)" stroke-width="0.8"/>
+    <text x="16" y="69" class="ui-m" fill="#ffffff">All Archive</text>
+    <text x="16" y="87" class="ui-m" fill="#8b9bb0">Local Vault</text>
+    <text x="16" y="103" class="ui-m" fill="#8b9bb0">notes · docs</text>
+    <!-- Topbar -->
+    <rect x="114" y="10" width="212" height="20" rx="5" fill="#161d26" stroke="#2a3646" stroke-width="1"/>
+    <text x="122" y="23" class="ui-m" fill="#8b9bb0">Search notes, URLs, tags...</text>
+    <rect x="334" y="10" width="68" height="20" rx="5" fill="#38bdf8"/>
+    <text x="345" y="23" class="ui-c" fill="#081018">+ Quick Dump</text>
+    <!-- Card 1 -->
+    <rect x="114" y="39" width="288" height="38" rx="6" fill="#161d26" stroke="#2a3646" stroke-width="1"/>
+    <rect x="122" y="46" width="32" height="11" rx="3" fill="rgba(56,189,248,0.16)"/>
+    <text x="126" y="54" class="ui-c" fill="#38bdf8">tech</text>
+    <rect x="158" y="46" width="26" height="11" rx="3" fill="#1d2632"/>
+    <text x="163" y="54" class="ui-c" fill="#8b9bb0">URL</text>
+    <text x="122" y="70" class="ui-t" fill="#e6edf3">Raspberry Pi 2 Headless Setup Guide</text>
+    <!-- Card 2 -->
+    <rect x="114" y="83" width="288" height="35" rx="6" fill="#161d26" stroke="#2a3646" stroke-width="1"/>
+    <rect x="122" y="89" width="38" height="11" rx="3" fill="rgba(245,158,11,0.16)"/>
+    <text x="126" y="97" class="ui-c" fill="#f59e0b">LOCAL</text>
+    <text x="122" y="112" class="ui-m" fill="#cbd5e1">Private home router backup notes</text>
+    <!-- Theme Label -->
+    <rect x="352" y="106" width="54" height="16" rx="4" fill="#1d2632" stroke="#38bdf8" stroke-width="0.9"/>
+    <text x="366" y="117" class="ui-c" fill="#38bdf8">DARK</text>
+  </g>
+
+  <!-- ==================== 2. LIGHT (Top-Right) ==================== -->
+  <g transform="translate(462, 42)">
+    <rect width="414" height="128" rx="8" fill="#f6f7f9" stroke="#cbd5e1" stroke-width="1.2"/>
+    <!-- Sidebar -->
+    <rect x="0.6" y="0.6" width="102" height="126.8" rx="7" fill="#ffffff"/>
+    <line x1="102" y1="0" x2="102" y2="128" stroke="#d8dee6" stroke-width="1"/>
+    <rect x="10" y="10" width="16" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+    <text x="31" y="22" class="ui-t" fill="#111827">Pi Archiver</text>
+    <!-- SD Bar -->
+    <rect x="10" y="34" width="82" height="16" rx="4" fill="#f0f2f5" stroke="#d8dee6" stroke-width="0.8"/>
+    <rect x="15" y="42" width="72" height="4" rx="2" fill="#e2e8f0"/>
+    <rect x="15" y="42" width="32" height="4" rx="2" fill="#0284c7"/>
+    <!-- Nav -->
+    <rect x="10" y="58" width="82" height="16" rx="4" fill="rgba(2,132,199,0.10)" stroke="rgba(2,132,199,0.35)" stroke-width="0.8"/>
+    <text x="16" y="69" class="ui-m" fill="#0369a1">All Archive</text>
+    <text x="16" y="87" class="ui-m" fill="#526071">Local Vault</text>
+    <text x="16" y="103" class="ui-m" fill="#526071">notes · docs</text>
+    <!-- Topbar -->
+    <rect x="114" y="10" width="212" height="20" rx="5" fill="#ffffff" stroke="#d8dee6" stroke-width="1"/>
+    <text x="122" y="23" class="ui-m" fill="#64748b">Search notes, URLs, tags...</text>
+    <rect x="334" y="10" width="68" height="20" rx="5" fill="#0284c7"/>
+    <text x="345" y="23" class="ui-c" fill="#ffffff">+ Quick Dump</text>
+    <!-- Card 1 -->
+    <rect x="114" y="39" width="288" height="38" rx="6" fill="#ffffff" stroke="#d8dee6" stroke-width="1"/>
+    <rect x="122" y="46" width="32" height="11" rx="3" fill="rgba(2,132,199,0.10)"/>
+    <text x="126" y="54" class="ui-c" fill="#0284c7">tech</text>
+    <rect x="158" y="46" width="26" height="11" rx="3" fill="#f0f2f5"/>
+    <text x="163" y="54" class="ui-c" fill="#526071">URL</text>
+    <text x="122" y="70" class="ui-t" fill="#111827">Raspberry Pi 2 Headless Setup Guide</text>
+    <!-- Card 2 -->
+    <rect x="114" y="83" width="288" height="35" rx="6" fill="#ffffff" stroke="#d8dee6" stroke-width="1"/>
+    <rect x="122" y="89" width="38" height="11" rx="3" fill="rgba(217,119,6,0.12)"/>
+    <text x="126" y="97" class="ui-c" fill="#b45309">LOCAL</text>
+    <text x="122" y="112" class="ui-m" fill="#334155">Private home router backup notes</text>
+    <!-- Theme Label -->
+    <rect x="352" y="106" width="54" height="16" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="0.9"/>
+    <text x="364" y="117" class="ui-c" fill="#0284c7">LIGHT</text>
+  </g>
+
+  <!-- ==================== 3. 90s (Bottom-Left) ==================== -->
+  <g transform="translate(24, 184)">
+    <rect width="414" height="128" rx="2" fill="#0c1015" stroke="#263440" stroke-width="1.2"/>
+    <rect x="102" y="1" width="311" height="126" fill="url(#grid-90s)"/>
+    <!-- Sidebar -->
+    <rect x="0.6" y="0.6" width="101.4" height="126.8" fill="#11161d"/>
+    <line x1="102" y1="0" x2="102" y2="128" stroke="#263440" stroke-width="1"/>
+    <!-- Retro RPi Icon -->
+    <rect x="10" y="10" width="16" height="16" fill="#0b1114" stroke="#4ade80" stroke-width="1.2"/>
+    <rect x="13" y="13" width="10" height="10" fill="#132a1e" stroke="#4ade80" stroke-width="0.8"/>
+    <rect x="16" y="16" width="4" height="4" fill="#4ade80"/>
+    <text x="31" y="21" class="ui-c" fill="#4ade80">Pi Archiver</text>
+    <!-- Segmented SD Bar -->
+    <rect x="10" y="34" width="82" height="16" fill="#161d26" stroke="#263440" stroke-width="0.8"/>
+    <rect x="14" y="40" width="74" height="6" fill="#070a0d" stroke="#263440" stroke-width="0.6"/>
+    <g fill="#4ade80">
+      <rect x="16" y="41.5" width="4" height="3"/><rect x="22" y="41.5" width="4" height="3"/>
+      <rect x="28" y="41.5" width="4" height="3"/><rect x="34" y="41.5" width="4" height="3"/>
+      <rect x="40" y="41.5" width="4" height="3"/><rect x="46" y="41.5" width="4" height="3"/>
+    </g>
+    <!-- Nav -->
+    <rect x="10" y="58" width="82" height="16" fill="rgba(74,222,128,0.11)" stroke="rgba(74,222,128,0.45)" stroke-width="0.8"/>
+    <text x="15" y="69" class="ui-c" fill="#86efac">All Archive</text>
+    <text x="15" y="87" class="ui-c" fill="#7f968c">Local Vault</text>
+    <text x="15" y="103" class="ui-c" fill="#7f968c">notes · docs</text>
+    <!-- Topbar -->
+    <rect x="114" y="10" width="212" height="20" fill="#11161d" stroke="#263440" stroke-width="1"/>
+    <text x="122" y="23" class="ui-c" fill="#7f968c">Search notes, URLs, tags...</text>
+    <rect x="334" y="10" width="68" height="20" fill="rgba(74,222,128,0.11)" stroke="#4ade80" stroke-width="1"/>
+    <text x="343" y="23" class="ui-c" fill="#4ade80">+ Quick Dump</text>
+    <!-- Card 1 -->
+    <rect x="114" y="39" width="288" height="38" fill="#11161d" stroke="#263440" stroke-width="1"/>
+    <rect x="122" y="46" width="32" height="11" fill="rgba(74,222,128,0.11)"/>
+    <text x="126" y="54" class="ui-c" fill="#4ade80">tech</text>
+    <text x="122" y="70" class="ui-c" fill="#d8e6df">Raspberry Pi 2 Headless Setup Guide</text>
+    <!-- Card 2 -->
+    <rect x="114" y="83" width="288" height="35" fill="#11161d" stroke="#263440" stroke-width="1"/>
+    <rect x="122" y="89" width="38" height="11" fill="rgba(251,191,36,0.12)"/>
+    <text x="126" y="97" class="ui-c" fill="#fbbf24">LOCAL</text>
+    <text x="122" y="112" class="ui-c" fill="#7f968c">Private home router backup notes</text>
+    <!-- Theme Label -->
+    <rect x="352" y="106" width="54" height="16" fill="#11161d" stroke="#4ade80" stroke-width="0.9"/>
+    <text x="369" y="117" class="ui-c" fill="#4ade80">90s</text>
+  </g>
+
+  <!-- ==================== 4. MATRIX (Bottom-Right) ==================== -->
+  <g transform="translate(462, 184)">
+    <rect width="414" height="128" rx="6" fill="#020a04" stroke="#00ff66" stroke-width="1.2"/>
+    <!-- Subtle Digital Rain Glyphs -->
+    <g fill="#00ff66" font-family="monospace" font-size="9" opacity="0.18">
+      <text x="140" y="92">0</text><text x="140" y="106">7</text><text x="140" y="120">M</text>
+      <text x="210" y="86">K</text><text x="210" y="100">1</text><text x="210" y="114">Z</text>
+      <text x="295" y="90">9</text><text x="295" y="104">A</text><text x="295" y="118">0</text>
+      <text x="360" y="86">4</text><text x="360" y="100">H</text>
+    </g>
+    <!-- Sidebar -->
+    <rect x="0.6" y="0.6" width="101.4" height="126.8" rx="5" fill="#041209"/>
+    <line x1="102" y1="0" x2="102" y2="128" stroke="#0e4a27" stroke-width="1"/>
+    <!-- Glowing RPi Icon -->
+    <rect x="10" y="10" width="16" height="16" rx="2" fill="#020a04" stroke="#00ff66" stroke-width="1.2"/>
+    <rect x="14" y="14" width="8" height="8" fill="#00ff66"/>
+    <text x="31" y="21" class="ui-c" fill="#00ff66">Pi Archiver</text>
+    <!-- SD Bar -->
+    <rect x="10" y="34" width="82" height="16" rx="3" fill="#071e10" stroke="#0e4a27" stroke-width="0.8"/>
+    <rect x="15" y="42" width="72" height="4" rx="2" fill="#020b05"/>
+    <rect x="15" y="42" width="38" height="4" rx="2" fill="#00ff66"/>
+    <!-- Nav with solid green badges -->
+    <rect x="10" y="58" width="82" height="16" rx="4" fill="rgba(0,255,102,0.14)" stroke="#00ff66" stroke-width="0.9"/>
+    <text x="15" y="69" class="ui-c" fill="#d9ffe5">All Archive</text>
+    <rect x="76" y="61" width="12" height="10" rx="2" fill="#00ff66"/>
+    <text x="80" y="69" class="ui-c" fill="#021408">7</text>
+    <text x="15" y="87" class="ui-c" fill="#589e71">Local Vault</text>
+    <text x="15" y="103" class="ui-c" fill="#589e71">notes · docs</text>
+    <!-- Topbar -->
+    <rect x="114" y="10" width="212" height="20" rx="4" fill="#041209" stroke="#00ff66" stroke-width="1"/>
+    <text x="122" y="23" class="ui-c" fill="#589e71">Search notes, URLs, tags...</text>
+    <rect x="334" y="10" width="68" height="20" rx="4" fill="#00ff66"/>
+    <text x="343" y="23" class="ui-c" fill="#021408">+ Quick Dump</text>
+    <!-- Card 1 with HUD neon side borders -->
+    <rect x="114" y="39" width="288" height="38" rx="4" fill="rgba(4,18,9,0.9)" stroke="#135e32" stroke-width="1"/>
+    <line x1="114.5" y1="41" x2="114.5" y2="75" stroke="#00ff66" stroke-width="2"/>
+    <line x1="401.5" y1="41" x2="401.5" y2="75" stroke="#00ff66" stroke-width="2"/>
+    <rect x="122" y="46" width="32" height="11" rx="2" fill="rgba(0,255,102,0.14)"/>
+    <text x="126" y="54" class="ui-c" fill="#00ff66">tech</text>
+    <text x="122" y="70" class="ui-c" fill="#86ffad">Raspberry Pi 2 Headless Setup Guide</text>
+    <!-- Card 2 -->
+    <rect x="114" y="83" width="288" height="35" rx="4" fill="rgba(4,18,9,0.9)" stroke="#135e32" stroke-width="1"/>
+    <line x1="114.5" y1="85" x2="114.5" y2="116" stroke="#00ff66" stroke-width="2"/>
+    <line x1="401.5" y1="85" x2="401.5" y2="116" stroke="#00ff66" stroke-width="2"/>
+    <rect x="122" y="89" width="38" height="11" rx="2" fill="rgba(251,191,36,0.16)"/>
+    <text x="126" y="97" class="ui-c" fill="#fbbf24">LOCAL</text>
+    <text x="122" y="112" class="ui-c" fill="#c8ffd9">Private home router backup notes</text>
+    <!-- Theme Label -->
+    <rect x="346" y="106" width="60" height="16" rx="3" fill="#041209" stroke="#00ff66" stroke-width="1"/>
+    <text x="357" y="117" class="ui-c" fill="#00ff66">MATRIX</text>
+  </g>
+</svg>

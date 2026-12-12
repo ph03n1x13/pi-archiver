@@ -3,6 +3,12 @@
   "use strict";
 
   const PAGE_SIZE = 40;
+  const STORAGE_THEME_KEY = "pi-archiver.theme";
+  const STORAGE_FONT_KEY = "pi-archiver.font";
+  const VALID_THEMES = new Set(["90s", "matrix", "light", "dark", "system"]);
+  const VALID_FONTS = new Set(["system", "literata", "consolas", "humanist"]);
+  const DEFAULT_THEME = "dark";
+  const DEFAULT_FONT = "system";
 
   const state = {
     categories: [],
@@ -17,7 +23,86 @@
     selectedId: null,
   };
 
+  const appearance = {
+    theme: DEFAULT_THEME,
+    font: DEFAULT_FONT,
+  };
+
   const el = (id) => document.getElementById(id);
+
+  function readStorage(key, fallback, validSet) {
+    try {
+      const val = window.localStorage.getItem(key);
+      if (val && validSet.has(val)) return val;
+    } catch (_) {
+      // Storage unavailable or blocked
+    }
+    return fallback;
+  }
+
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {
+      // Ignore quota / private-mode errors
+    }
+  }
+
+  function resolveTheme(pref) {
+    if (pref === "system") {
+      return window.matchMedia?.("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark";
+    }
+    return pref;
+  }
+
+  function applyAppearance(themePref, fontPref, persist = false) {
+    const theme = VALID_THEMES.has(themePref) ? themePref : DEFAULT_THEME;
+    const font = VALID_FONTS.has(fontPref) ? fontPref : DEFAULT_FONT;
+    appearance.theme = theme;
+    appearance.font = font;
+
+    const resolved = resolveTheme(theme);
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.font = font;
+
+    const logoSrc =
+      resolved === "90s" || resolved === "matrix"
+        ? "/static/logo-90s.svg"
+        : "/static/logo.svg";
+    const brandLogo = el("brand-logo");
+    if (brandLogo && brandLogo.getAttribute("src") !== logoSrc) {
+      brandLogo.setAttribute("src", logoSrc);
+    }
+    const favicon = el("favicon-link");
+    if (favicon && favicon.getAttribute("href") !== logoSrc) {
+      favicon.setAttribute("href", logoSrc);
+    }
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      const active = btn.dataset.themeChoice === theme;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-font-choice]").forEach((btn) => {
+      const active = btn.dataset.fontChoice === font;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    if (persist) {
+      writeStorage(STORAGE_THEME_KEY, theme);
+      writeStorage(STORAGE_FONT_KEY, font);
+    }
+  }
+
+  // Apply saved theme/font immediately on script evaluation to avoid flash
+  applyAppearance(
+    readStorage(STORAGE_THEME_KEY, DEFAULT_THEME, VALID_THEMES),
+    readStorage(STORAGE_FONT_KEY, DEFAULT_FONT, VALID_FONTS),
+    false
+  );
 
   function showToast(msg, isError = false) {
     const t = el("toast");
@@ -394,14 +479,56 @@
       }, 200);
     });
 
-    // '/' keyboard shortcut
+    // '/' keyboard shortcut & Escape to close Appearance modal
     document.addEventListener("keydown", (e) => {
+      const modal = el("appearance-modal");
+      if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+        return;
+      }
       if (
         e.key === "/" &&
+        modal?.classList.contains("hidden") &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
       ) {
         e.preventDefault();
         el("search-input").focus();
+      }
+    });
+
+    // Appearance modal & theme/font switcher
+    const appearanceModal = el("appearance-modal");
+    el("btn-appearance").addEventListener("click", () => {
+      appearanceModal.classList.remove("hidden");
+    });
+    el("btn-close-appearance").addEventListener("click", () => {
+      appearanceModal.classList.add("hidden");
+    });
+    appearanceModal.addEventListener("click", (e) => {
+      if (e.target === appearanceModal) {
+        appearanceModal.classList.add("hidden");
+      }
+    });
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyAppearance(btn.dataset.themeChoice, appearance.font, true);
+      });
+    });
+    document.querySelectorAll("[data-font-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyAppearance(appearance.theme, btn.dataset.fontChoice, true);
+      });
+    });
+    el("btn-reset-appearance").addEventListener("click", () => {
+      applyAppearance(DEFAULT_THEME, DEFAULT_FONT, true);
+      showToast("Appearance reset to defaults.");
+    });
+
+    const colorSchemeQuery = window.matchMedia?.("(prefers-color-scheme: light)");
+    colorSchemeQuery?.addEventListener?.("change", () => {
+      if (appearance.theme === "system") {
+        applyAppearance("system", appearance.font, false);
       }
     });
 
@@ -590,6 +717,7 @@
   }
 
   async function init() {
+    applyAppearance(appearance.theme, appearance.font, false);
     wireEvents();
     try {
       await refreshBootstrap();
