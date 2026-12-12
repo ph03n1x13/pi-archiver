@@ -84,10 +84,15 @@ class WebAndTelegramTests(unittest.TestCase):
             return err.code, dict(err.headers.items()), err.read()
 
     def test_basic_auth_enforced_on_all_routes(self) -> None:
-        for route in ("/", "/static/app.js", "/api/bootstrap", "/api/items"):
+        for route in ("/", "/static/app.js", "/static/logo.svg", "/api/bootstrap", "/api/items"):
             code, hdrs, _ = self._http("GET", route, authenticated=False)
             self.assertEqual(code, 401, f"Route {route} must require Basic Auth")
             self.assertIn('realm="Pi Archiver"', hdrs.get("WWW-Authenticate", ""))
+
+        code, logo_hdrs, logo_raw = self._http("GET", "/static/logo.svg")
+        self.assertEqual(code, 200)
+        self.assertEqual(logo_hdrs.get("Content-Type"), "image/svg+xml")
+        self.assertIn(b"<svg", logo_raw)
 
         # Wrong password also rejected
         bad = base64.b64encode(b"admin:wrong").decode("ascii")

@@ -155,6 +155,9 @@ class ArchiverRequestHandler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self._serve_static_file("index.html")
             return
+        if path == "/favicon.ico":
+            self._serve_static_file("logo.svg")
+            return
         if path.startswith("/static/"):
             rel = path[len("/static/") :]
             self._serve_static_file(rel)
