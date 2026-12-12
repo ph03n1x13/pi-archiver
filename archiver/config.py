@@ -8,12 +8,11 @@ from pathlib import Path
 import tomllib
 
 DEFAULT_CATEGORIES: tuple[str, ...] = (
-    "privacy",
-    "data-rights",
-    "breaches",
-    "journalism-safety",
-    "malware",
-    "security-tooling",
+    "notes",
+    "articles",
+    "documents",
+    "tech",
+    "reference",
     "inbox",
 )
 
@@ -36,7 +35,7 @@ class Config:
     # Local LAN Web UI + HTTP Basic Auth
     web_host: str = "0.0.0.0"
     web_port: int = 8080
-    web_username: str = "journalist"
+    web_username: str = "admin"
     web_password: str = "changeme"
 
     # Telegram Bot (outbound long-polling only; zero port forwarding)
@@ -147,7 +146,7 @@ def load_config(config_path: str | Path | None = None) -> Config:
         url_fetch_timeout_sec=int(storage.get("url_fetch_timeout_sec", 5)),
         web_host=str(web.get("host", "0.0.0.0")),
         web_port=int(web.get("port", 8080)),
-        web_username=str(web.get("username", "journalist")),
+        web_username=str(web.get("username", "admin")),
         web_password=str(web.get("password", "changeme")),
         telegram_enabled=bool(telegram.get("enabled", True)),
         telegram_bot_token=str(telegram.get("bot_token", "")),

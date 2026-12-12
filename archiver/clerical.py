@@ -271,7 +271,7 @@ def default_url_fetcher(
         url,
         method="GET",
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; PiSecArchiver/0.1; +bookmark)",
+            "User-Agent": "Mozilla/5.0 (compatible; PiArchiver/0.1; +bookmark)",
             "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
             "Accept-Encoding": "identity",
             "Range": f"bytes=0-{max_bytes - 1}",

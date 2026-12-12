@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-process entrypoint for Pi Sec Archiver (Telegram worker + LAN Web UI)."""
+"""Single-process entrypoint for Pi Archiver (Telegram worker + LAN Web UI)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from archiver.web import ArchiverHTTPServer
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Pi Sec Archiver — Lean research & news archiver for Raspberry Pi 2"
+        description="Pi Archiver — Lean note, link, and file archiver for Raspberry Pi"
     )
     parser.add_argument(
         "-c",
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         bot.stop()
         httpd.server_close()
         db.close()
-        log.info("Pi Sec Archiver stopped.")
+        log.info("Pi Archiver stopped.")
     return 0
 
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Pi Sec Archiver (Telegram Bot + LAN Research Vault)
+Description=Pi Archiver (Telegram Bot + LAN Web UI)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,10 +7,10 @@ Wants=network-online.target
 Type=simple
 User=archiver
 Group=archiver
-WorkingDirectory=/opt/pi-sec-archiver
-Environment=ARCHIVER_CONFIG=/etc/pi-sec-archiver/config.toml
+WorkingDirectory=/opt/pi-archiver
+Environment=ARCHIVER_CONFIG=/etc/pi-archiver/config.toml
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 /opt/pi-sec-archiver/main.py --config /etc/pi-sec-archiver/config.toml
+ExecStart=/usr/bin/python3 /opt/pi-archiver/main.py --config /etc/pi-archiver/config.toml
 Restart=on-failure
 RestartSec=5
 
@@ -21,7 +21,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/pi-sec-archiver
+ReadWritePaths=/var/lib/pi-archiver
 
 [Install]
 WantedBy=multi-user.target

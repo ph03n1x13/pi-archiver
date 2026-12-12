@@ -1,6 +1,6 @@
 # Notes & Guardrails for Future AI Agents (`AGENTS.md`)
 
-Read this file completely before modifying code, adding dependencies, or proposing architectural changes to **Pi Sec Archiver**.
+Read this file completely before modifying code, adding dependencies, or proposing architectural changes to **Pi Archiver**.
 
 ---
 
@@ -26,9 +26,9 @@ This application runs 24/7 on a **Raspberry Pi 2 Model B**:
 
 ---
 
-## 2. Non-Negotiable OPSEC & Security Invariants
+## 2. Non-Negotiable Privacy & Security Invariants
 
-The user is an investigative/cybersecurity journalist covering privacy, data rights, breaches, and malware. **Never weaken these invariants:**
+**Never weaken these invariants:**
 
 1. **The `#local` / `/vault` (`is_sensitive == True`) Isolation Boundary:**
    - When `is_sensitive` is `True`, the system must **NEVER** call Gemini (`classify_with_gemini` / `gemini_caller`) and must **NEVER** make outbound HTTP requests to shared URLs (`url_fetcher`), preventing canary URL leaks from the user's home IP.

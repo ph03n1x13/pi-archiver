@@ -1,6 +1,6 @@
 # Architecture Guide
 
-This document explains how **Pi Sec Archiver** operates under the hardware constraints of a **Raspberry Pi 2 Model B** (900 MHz 32-bit ARMv7 Cortex-A7, 1 GB shared RAM, 8 GiB microSD card) while preserving OPSEC and plain-file portability for journalistic research.
+This document explains how **Pi Archiver** operates under the hardware constraints of a **Raspberry Pi 2 Model B** (900 MHz 32-bit ARMv7 Cortex-A7, 1 GB shared RAM, 8 GiB microSD card) while preserving local privacy and plain-file portability.
 
 ---
 
@@ -11,7 +11,7 @@ The Pi sits strictly inside the home LAN with **zero port forwarding** or public
 ```mermaid
 flowchart LR
     subgraph Field["Outside / Field"]
-        TGUser["Journalist (Telegram App)"]
+        TGUser["User (Telegram App)"]
         TGCloud["Telegram Bot API"]
         TGUser <--> TGCloud
     end
@@ -52,7 +52,7 @@ flowchart LR
 
 On 1 GB RAM (and an 8 GiB SD card where OS takes ~2.3 GiB), running Docker, Redis, Postgres, headless Chromium, or heavy Python async/ORM stacks wastes hundreds of megabytes of RAM and disk.
 
-Pi Sec Archiver runs as **one Python 3.11+ process using zero third-party packages**:
+Pi Archiver runs as **one Python 3.11+ process using zero third-party packages**:
 
 1. **Main Server (`archiver/web.py`):** Serves static HTML/CSS/JS assets, JSON API queries, and 64 KiB chunked file uploads/downloads on LAN.
 2. **Background Poller (`archiver/telegram_bot.py`):** A single daemon thread maintaining one outbound HTTPS `getUpdates` long-poll (`timeout=25s`) to Telegram.
@@ -65,7 +65,7 @@ Pi Sec Archiver runs as **one Python 3.11+ process using zero third-party packag
 
 ```mermaid
 sequenceDiagram
-    participant U as Journalist (Telegram / Web UI)
+    participant U as User (Telegram / Web UI)
     participant S as ArchiveService (clerical.py)
     participant C as Classifier (classifier.py)
     participant G as Gemini REST API
@@ -109,29 +109,30 @@ Everything lives inside a single portable `DATA_DIR` so you can browse your arch
 DATA_DIR/
 ├── index.db                              # SQLite metadata + FTS5 full-text index
 ├── .tmp/                                 # Same-filesystem staging for atomic os.replace()
-├── breaches/
+├── articles/
 │   └── 2026-12/
-│       ├── 20261211-053012-exposed-telecom-records-a1b2c3.md
+│       └── 20261211-053012-saved-story-title-a1b2c3.md
+├── documents/
+│   └── 2026-12/
+│       ├── 20261211-054100-annual-report-9f8e7d.md
 │       └── files/
-│           └── 20261211-054100-9f8e7d-sample_disclosure.pdf
-├── journalism-safety/
-├── malware/
-├── privacy/
-├── data-rights/
-├── security-tooling/
+│           └── 20261211-054100-9f8e7d-annual_report.pdf
+├── notes/
+├── tech/
+├── reference/
 └── inbox/
 ```
 
 ### Synchronization Guarantees
-- **Relative Paths Only:** `items.md_rel_path` and `items.file_rel_path` in SQLite are always stored relative to `DATA_DIR` (e.g. `breaches/2026-12/files/...`), never hardcoded absolute paths.
-- **Atomic File Writes & Moves:** Markdown files are written to `.<name>.tmp` and swapped via `os.replace()`. When you move an item from `inbox` to `malware` in the Web UI, `ArchiveService.update_item()` physically relocates both the `.md` file and any attachment under `malware/<YYYY-MM>/`, rewrites the frontmatter, prunes empty month directories, and updates SQLite inside the DB lock.
+- **Relative Paths Only:** `items.md_rel_path` and `items.file_rel_path` in SQLite are always stored relative to `DATA_DIR` (e.g. `documents/2026-12/files/...`), never hardcoded absolute paths.
+- **Atomic File Writes & Moves:** Markdown files are written to `.<name>.tmp` and swapped via `os.replace()`. When you move an item from `inbox` to `tech` in the Web UI, `ArchiveService.update_item()` physically relocates both the `.md` file and any attachment under `tech/<YYYY-MM>/`, rewrites the frontmatter, prunes empty month directories, and updates SQLite inside the DB lock.
 - **SSH Reconciliation (`--reindex`):** Every `.md` file embeds a JSON-encoded YAML frontmatter header containing its `uuid`. Running `python3 main.py --reindex` (or clicking **↻ Sync Disk Folders** in the UI) scans all category folders, imports added/edited `.md` files, updates moved category paths, and cleans orphaned SQLite rows.
 
 ---
 
 ## 5. Security & OPSEC Controls
 
-| Threat / Risk | Mitigation in Pi Sec Archiver |
+| Threat / Risk | Mitigation in Pi Archiver |
 | :--- | :--- |
 | **Sensitive source notes leaking to cloud AI** | `#local` / `/vault` enforces a hard branch before any network call (`ai_status="local_opsec"`). Manual `Re-run AI` returns `HTTP 403` on sensitive items unless explicitly unmarked. |
 | **Canary / tracking URLs deanonymizing home IP** | When `#local` / `/vault` is present, the 64 KiB `<title>` fetcher is completely skipped. Additionally, `Referrer-Policy: no-referrer` prevents browser clicks from leaking LAN URLs. |

@@ -58,7 +58,7 @@ class ArchiverHTTPServer(ThreadingHTTPServer):
 
 
 class ArchiverRequestHandler(BaseHTTPRequestHandler):
-    server_version = "PiSecArchiver/0.1"
+    server_version = "PiArchiver/0.1"
 
     @property
     def app_server(self) -> ArchiverHTTPServer:
@@ -95,7 +95,7 @@ class ArchiverRequestHandler(BaseHTTPRequestHandler):
         body = b'{"error":"Authentication required"}'
         self.send_response(HTTPStatus.UNAUTHORIZED)
         self.send_header(
-            "WWW-Authenticate", 'Basic realm="Pi Sec Archiver", charset="UTF-8"'
+            "WWW-Authenticate", 'Basic realm="Pi Archiver", charset="UTF-8"'
         )
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

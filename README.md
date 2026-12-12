@@ -25,11 +25,11 @@ Open `http://127.0.0.1:8080`.
 
 **24/7 Raspberry Pi install:**
 ```bash
-git clone https://github.com/ph03n1x13/pi-sec-archiver.git
-cd pi-sec-archiver
+git clone https://github.com/ph03n1x13/pi-archiver.git
+cd pi-archiver
 sudo bash deploy/install_rpi.sh
-sudo nano /etc/pi-sec-archiver/config.toml
-sudo systemctl start pi-sec-archiver
+sudo nano /etc/pi-archiver/config.toml
+sudo systemctl start pi-archiver
 ```
 Open `http://raspberrypi.local:8080` on your home network.
 

@@ -26,7 +26,7 @@ class WebAndTelegramTests(unittest.TestCase):
             data_dir=self.tmp_dir / "data",
             web_host="127.0.0.1",
             web_port=0,  # Ephemeral free port
-            web_username="journalist",
+            web_username="admin",
             web_password="secret-desk-password",
             telegram_enabled=True,
             telegram_bot_token="123456:TESTTOKEN",
@@ -40,7 +40,7 @@ class WebAndTelegramTests(unittest.TestCase):
         self.service = ArchiveService(
             self.cfg,
             self.db,
-            url_fetcher=lambda _u, _m, _t: ("Fetched Security Advisory", "CVE details"),
+            url_fetcher=lambda _u, _m, _t: ("Fetched Linux Guide", "Setup details"),
         )
 
         # Start ephemeral HTTP server
@@ -50,7 +50,7 @@ class WebAndTelegramTests(unittest.TestCase):
         self.server_thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.server_thread.start()
 
-        token = base64.b64encode(b"journalist:secret-desk-password").decode("ascii")
+        token = base64.b64encode(b"admin:secret-desk-password").decode("ascii")
         self.auth_header = f"Basic {token}"
 
     def tearDown(self) -> None:
@@ -87,10 +87,10 @@ class WebAndTelegramTests(unittest.TestCase):
         for route in ("/", "/static/app.js", "/api/bootstrap", "/api/items"):
             code, hdrs, _ = self._http("GET", route, authenticated=False)
             self.assertEqual(code, 401, f"Route {route} must require Basic Auth")
-            self.assertIn("Basic", hdrs.get("WWW-Authenticate", ""))
+            self.assertIn('realm="Pi Archiver"', hdrs.get("WWW-Authenticate", ""))
 
         # Wrong password also rejected
-        bad = base64.b64encode(b"journalist:wrong").decode("ascii")
+        bad = base64.b64encode(b"admin:wrong").decode("ascii")
         code, _, _ = self._http(
             "GET",
             "/api/bootstrap",
@@ -106,7 +106,7 @@ class WebAndTelegramTests(unittest.TestCase):
             "/api/items",
             body=json.dumps(
                 {
-                    "text": "Investigating adtech biometric telemetry SDK #privacy",
+                    "text": "Weekend hardware soldering checklist #notes",
                     "is_sensitive": True,
                 }
             ).encode("utf-8"),
@@ -114,7 +114,7 @@ class WebAndTelegramTests(unittest.TestCase):
         )
         self.assertEqual(code, 201)
         note_item = json.loads(raw)["item"]
-        self.assertEqual(note_item["category"], "privacy")
+        self.assertEqual(note_item["category"], "notes")
         self.assertTrue(note_item["is_sensitive"])
 
         # 2. Reclassify on sensitive item returns 403 Forbidden
@@ -129,13 +129,13 @@ class WebAndTelegramTests(unittest.TestCase):
             body=docx_bytes,
             headers={
                 "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                "X-File-Name": "breach_draft.docx",
-                "X-Caption": "Draft breach timeline for hospital ransomware",
+                "X-File-Name": "annual_statement.docx",
+                "X-Caption": "Utility statement document",
             },
         )
         self.assertEqual(code, 201)
         file_item = json.loads(raw)["item"]
-        self.assertEqual(file_item["category"], "breaches")
+        self.assertEqual(file_item["category"], "documents")
 
         # 4. Download verifies safe attachment disposition + nosniff + no-referrer
         code, dl_hdrs, dl_bytes = self._http("GET", f"/files/{file_item['id']}")
@@ -146,7 +146,7 @@ class WebAndTelegramTests(unittest.TestCase):
         self.assertEqual(dl_hdrs.get("Referrer-Policy"), "no-referrer")
 
         # 5. Full-text search via API
-        code, _, raw = self._http("GET", "/api/items?q=biometric")
+        code, _, raw = self._http("GET", "/api/items?q=soldering")
         self.assertEqual(code, 200)
         listing = json.loads(raw)
         self.assertEqual(listing["total"], 1)
@@ -156,13 +156,13 @@ class WebAndTelegramTests(unittest.TestCase):
         code, _, raw = self._http(
             "PATCH",
             f"/api/items/{file_item['id']}",
-            body=json.dumps({"category": "malware", "tags": "ransomware, hospital"}).encode("utf-8"),
+            body=json.dumps({"category": "reference", "tags": "archive, utility"}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
         )
         self.assertEqual(code, 200)
         patched = json.loads(raw)["item"]
-        self.assertEqual(patched["category"], "malware")
-        self.assertTrue(patched["file_rel_path"].startswith("malware/"))
+        self.assertEqual(patched["category"], "reference")
+        self.assertTrue(patched["file_rel_path"].startswith("reference/"))
 
         # 7. DELETE removes item & files
         code, _, _ = self._http("DELETE", f"/api/items/{file_item['id']}")
@@ -208,20 +208,20 @@ class WebAndTelegramTests(unittest.TestCase):
         self.assertIsNone(reply)
         self.assertEqual(len(sent_messages), 0)
 
-        # 2. Authorized /vault OPSEC command
+        # 2. Authorized /vault command
         reply = bot.handle_update(
             {
                 "update_id": 2,
                 "message": {
                     "from": {"id": 9001},
                     "chat": {"id": 9001},
-                    "text": "/vault Confidential whistleblower meeting notes #journalism-safety",
+                    "text": "/vault Home router backup notes #notes",
                 },
             }
         )
         assert reply is not None
         self.assertIn("LOCAL VAULT", reply)
-        self.assertIn("[journalism-safety]", reply)
+        self.assertIn("[notes]", reply)
 
         # 3. Authorized >20 MiB document triggers friendly Web UI guidance
         reply = bot.handle_update(
@@ -232,7 +232,7 @@ class WebAndTelegramTests(unittest.TestCase):
                     "chat": {"id": 9001},
                     "document": {
                         "file_id": "big1",
-                        "file_name": "huge_dump.pdf",
+                        "file_name": "huge_archive.pdf",
                         "file_size": TELEGRAM_MAX_DOWNLOAD_BYTES + 5000,
                     },
                 },
@@ -249,10 +249,10 @@ class WebAndTelegramTests(unittest.TestCase):
                 "message": {
                     "from": {"id": 9001},
                     "chat": {"id": 9001},
-                    "caption": "C2 panel login screenshot #malware",
+                    "caption": "GPIO pinout diagram #tech",
                     "document": {
                         "file_id": "png1",
-                        "file_name": "c2_panel.png",
+                        "file_name": "gpio_pinout.png",
                         "mime_type": "image/png",
                         "file_size": 31,
                     },
@@ -260,7 +260,7 @@ class WebAndTelegramTests(unittest.TestCase):
             }
         )
         assert reply is not None
-        self.assertIn("[malware]", reply)
+        self.assertIn("[tech]", reply)
 
         # 5. /search command finds the archived items
         reply = bot.handle_update(
@@ -269,12 +269,12 @@ class WebAndTelegramTests(unittest.TestCase):
                 "message": {
                     "from": {"id": 9001},
                     "chat": {"id": 9001},
-                    "text": "/search whistleblower",
+                    "text": "/search router",
                 },
             }
         )
         assert reply is not None
-        self.assertIn("Confidential whistleblower", reply)
+        self.assertIn("Home router backup", reply)
 
 
 if __name__ == "__main__":

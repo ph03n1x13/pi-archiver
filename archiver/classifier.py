@@ -1,4 +1,4 @@
-"""Narrow decision-making classifier: OPSEC gate, local keyword router, and Gemini REST caller."""
+"""Narrow decision-making classifier: local privacy gate, keyword router, and Gemini REST caller."""
 
 from __future__ import annotations
 
@@ -15,156 +15,123 @@ from archiver.config import Config
 
 logger = logging.getLogger("archiver.classifier")
 
-# Domain & keyword heuristics for zero-API OPSEC mode and offline fallback
+# Domain & keyword heuristics for local-only (#local) mode and offline fallback
 DOMAIN_CATEGORY_HINTS: dict[str, str] = {
-    "haveibeenpwned.com": "breaches",
-    "databreaches.net": "breaches",
-    " Hudsonrock.com".strip().lower(): "breaches",
-    "vx-underground.org": "malware",
-    "bazaar.abuse.ch": "malware",
-    "urlhaus.abuse.ch": "malware",
-    "virustotal.com": "malware",
-    "any.run": "malware",
-    "malpedia.caad.fkie.fraunhofer.de": "malware",
-    "eff.org": "privacy",
-    "privacyinternational.org": "privacy",
-    "noyb.eu": "data-rights",
-    "edpb.europa.eu": "data-rights",
-    "accessnow.org": "data-rights",
-    "cpj.org": "journalism-safety",
-    "rsf.org": "journalism-safety",
-    "freedom.press": "journalism-safety",
-    "citizenlab.ca": "journalism-safety",
-    "firstdraftnews.org": "journalism-safety",
-    "bellingcat.com": "journalism-safety",
-    "github.com": "security-tooling",
-    "gitlab.com": "security-tooling",
-    "nmap.org": "security-tooling",
-    "wireshark.org": "security-tooling",
-    "portswigger.net": "security-tooling",
-    "shodan.io": "security-tooling",
-    "censys.io": "security-tooling",
+    "github.com": "tech",
+    "gitlab.com": "tech",
+    "stackoverflow.com": "tech",
+    "news.ycombinator.com": "tech",
+    "lobste.rs": "tech",
+    "lwn.net": "tech",
+    "arxiv.org": "reference",
+    "wikipedia.org": "reference",
+    "archive.org": "reference",
+    "developer.mozilla.org": "reference",
+    "docs.python.org": "reference",
+    "reuters.com": "articles",
+    "apnews.com": "articles",
+    "bbc.com": "articles",
+    "bbc.co.uk": "articles",
+    "theguardian.com": "articles",
+    "nytimes.com": "articles",
+    "substack.com": "articles",
+    "medium.com": "articles",
 }
 
 KEYWORD_RULES: dict[str, tuple[str, ...]] = {
-    "breaches": (
-        "breach",
-        "leaked",
-        "data leak",
-        "data dump",
-        "exposed database",
-        "compromised",
-        "stolen records",
-        "ransomware gang",
-        "extortion",
-        "credential dump",
-        "combo list",
-        "exfiltrat",
-        "incident report",
-    ),
-    "malware": (
-        "malware",
-        "trojan",
-        "spyware",
-        "pegasus",
-        "predator",
-        "stealer",
-        "infostealer",
-        "botnet",
-        "rootkit",
-        "backdoor",
-        "c2",
-        "command and control",
-        "payload",
-        "reverse engineering",
-        "ioc",
-        "cve-",
-        "zero-day",
-        "0day",
-        "exploit",
-        "phishing kit",
-        "loader",
-    ),
-    "journalism-safety": (
-        "opsec",
-        "source protection",
-        "whistleblower",
-        "securedrop",
-        "journalist",
-        "newsroom",
-        "press freedom",
-        "doxxing",
-        "harassment",
-        "border search",
-        "device seizure",
-        "burner",
-        "airgap",
-        "tails os",
-        "qubes",
-        "signal safety",
-        "investigative safety",
-    ),
-    "data-rights": (
-        "gdpr",
-        "ccpa",
-        "dpdp",
-        "data protection",
-        "data rights",
-        "right to erasure",
-        "dsar",
-        "consent",
-        "regulator",
-        "data broker",
-        "antitrust",
-        "ai act",
-        "digital rights",
-        "compliance",
-        "fine",
-        "policy",
-        "legislation",
-    ),
-    "privacy": (
-        "privacy",
-        "surveillance",
-        "wiretap",
-        "facial recognition",
-        "biometric",
-        "tracking",
-        "adtech",
-        "telemetry",
-        "encryption backdoor",
-        "end-to-end encryption",
-        "e2ee",
-        "anonymity",
-        "censorship",
-        "vpn",
-        "tor",
-        "metadata retention",
-    ),
-    "security-tooling": (
-        "cli",
-        "tool",
-        "script",
-        "scanner",
-        "osint",
-        "wireshark",
-        "nmap",
-        "burp",
-        "ghidra",
-        "yara",
-        "suricata",
-        "zeek",
-        "nuclei",
-        "pcap",
-        "tutorial",
-        "cheatsheet",
-        "how-to",
-        "benchmark",
+    "tech": (
+        "linux",
+        "python",
+        "raspberry pi",
         "docker",
-        "linux hardening",
-        "firewall",
+        "cli",
+        "script",
+        "software",
+        "hardware",
+        "server",
+        "database",
+        "sqlite",
+        "network",
+        "security",
+        "encryption",
+        "cve-",
+        "open-source",
+        "open source",
+        "benchmark",
+        "firmware",
+        "api",
+        "git",
+    ),
+    "articles": (
+        "article",
+        "news",
+        "report",
+        "story",
+        "interview",
+        "column",
+        "editorial",
+        "opinion",
+        "investigation",
+        "blog post",
+        "newsletter",
+        "essay",
+        "press release",
+    ),
+    "documents": (
+        "pdf",
+        "document",
+        "manual",
+        "invoice",
+        "receipt",
+        "statement",
+        "contract",
+        "agreement",
+        "certificate",
+        "policy",
+        "whitepaper",
+        "report.pdf",
+        "slides",
+        "spreadsheet",
+        "form",
+        "scan",
+    ),
+    "reference": (
+        "reference",
+        "guide",
+        "handbook",
+        "cheatsheet",
+        "cheat sheet",
+        "how-to",
+        "howto",
+        "tutorial",
+        "documentation",
+        "spec",
+        "specification",
+        "standard",
+        "directory",
+        "wiki",
+        "glossary",
+        "bookmark",
+    ),
+    "notes": (
+        "note",
+        "todo",
+        "to-do",
+        "reminder",
+        "idea",
+        "draft",
+        "checklist",
+        "meeting",
+        "journal",
+        "summary",
+        "log",
+        "personal",
     ),
 }
+
+DOCUMENT_EXTENSIONS: frozenset[str] = frozenset(
+    {"pdf", "doc", "docx", "odt", "rtf", "xls", "xlsx", "csv", "ppt", "pptx"}
+)
 
 
 @dataclass(slots=True)
@@ -216,7 +183,7 @@ def local_classify(
     explicit_category: str = "",
     user_tags: list[str] | None = None,
 ) -> tuple[str, list[str], str]:
-    """Fast, zero-network deterministic classifier."""
+    """Fast, zero-network deterministic classifier supporting default and custom folders."""
     tags: list[str] = list(user_tags or [])
     chosen = explicit_category if explicit_category in valid_categories else ""
 
@@ -230,15 +197,23 @@ def local_classify(
                 if (host == dom or host.endswith("." + dom)) and cat in valid_categories:
                     if not chosen:
                         chosen = cat
-                    dom_label = dom.split(".")[0]
-                    tags.append(dom_label)
+                    tags.append(dom.split(".")[0])
                     break
         except ValueError:
             pass
 
-    # 2. Weighted keyword match
+    # 2. Weighted keyword match + dynamic custom folder name match
     corpus = " ".join([title, meta_desc, note, file_name, url]).lower()
     scores: dict[str, int] = {}
+
+    for cat in valid_categories:
+        if cat == default_category:
+            continue
+        cat_phrase = cat.replace("-", " ")
+        if cat_phrase and re.search(r"\b" + re.escape(cat_phrase) + r"s?\b", corpus):
+            scores[cat] = scores.get(cat, 0) + 3
+            tags.append(cat)
+
     for cat, keywords in KEYWORD_RULES.items():
         if cat not in valid_categories:
             continue
@@ -248,8 +223,20 @@ def local_classify(
                 if len(tags) < 6:
                     tags.append(kw.replace(" ", "-"))
 
+    # 3. File extension hint (e.g. .pdf / .docx -> documents if otherwise tied/unset)
+    if file_name and "." in file_name:
+        ext = file_name.rsplit(".", 1)[-1].lower()
+        if 2 <= len(ext) <= 6:
+            tags.append(ext)
+        if ext in DOCUMENT_EXTENSIONS and "documents" in valid_categories:
+            scores["documents"] = scores.get("documents", 0) + 2
+
     if not chosen and scores:
         chosen = max(scores.items(), key=lambda kv: kv[1])[0]
+
+    # URL items without stronger category keywords default cleanly to 'articles' if available
+    if not chosen and url and "articles" in valid_categories:
+        chosen = "articles"
 
     if not chosen:
         chosen = (
@@ -257,12 +244,6 @@ def local_classify(
             if default_category in valid_categories
             else valid_categories[-1]
         )
-
-    # Add file extension hint tag for attachments
-    if file_name and "." in file_name:
-        ext = file_name.rsplit(".", 1)[-1].lower()
-        if 2 <= len(ext) <= 6:
-            tags.append(ext)
 
     summary = _build_local_summary(title, note, meta_desc, file_name)
     return chosen, normalize_tags(tags), summary
@@ -288,7 +269,7 @@ def default_gemini_caller(
         headers={
             "Content-Type": "application/json; charset=utf-8",
             "x-goog-api-key": api_key,
-            "User-Agent": "PiSecArchiver/0.1",
+            "User-Agent": "PiArchiver/0.1",
         },
     )
     with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
@@ -328,12 +309,12 @@ def classify_item(
     """
     Route an item into a fixed category + tags + 1-line summary.
 
-    OPSEC INVARIANT: When `is_sensitive` is True, this function NEVER invokes
+    PRIVACY INVARIANT: When `is_sensitive` is True, this function NEVER invokes
     Gemini or any external network service under any circumstance.
     """
     user_tags = list(user_tags or [])
 
-    # 1. Hard OPSEC gate
+    # 1. Hard local-only gate (#local / /vault)
     if is_sensitive:
         cat, tags, summary = local_classify(
             title=title,
@@ -376,7 +357,7 @@ def classify_item(
 
     # 3. Narrow Gemini decision call (metadata/text snippet only, NEVER binary files)
     system_instruction = (
-        "You are an editorial research archiver for a cybersecurity & privacy journalist. "
+        "You are a personal reference archiver. "
         "Classify the item strictly into ONE allowed category, generate 2 to 5 concise "
         "lowercase hyphenated tags, and write a single factual 1-sentence summary (max 180 chars). "
         f"Allowed categories: {json.dumps(config.categories)}. "
@@ -387,7 +368,7 @@ def classify_item(
         "title": title[:300],
         "url": url[:500],
         "meta_description": meta_desc[:400],
-        "journalist_note": note[:1000],
+        "user_note": note[:1000],
         "file_name": file_name[:160],
         "mime_type": mime_type[:80],
         "preferred_category_override": explicit_category or None,

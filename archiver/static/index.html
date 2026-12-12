@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Pi Sec Archiver — Research &amp; Vault Desk</title>
+  <title>Pi Archiver</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-title">Pi Sec Archiver</div>
+        <div class="brand-title">Pi Archiver</div>
         <div class="brand-sub" id="status-pills">Loading...</div>
       </div>
 
@@ -34,7 +34,7 @@
           <span class="badge" id="count-all">0</span>
         </button>
         <button class="nav-btn" data-view="sensitive" id="nav-sensitive">
-          <span>🔒 OPSEC Vault (#local)</span>
+          <span>🔒 Local Vault (#local)</span>
           <span class="badge badge-vault" id="count-sensitive">0</span>
         </button>
         <button class="nav-btn" data-view="fallback" id="nav-fallback">
@@ -116,7 +116,7 @@
             >
             <label class="checkbox-label vault-toggle">
               <input type="checkbox" id="comp-sensitive">
-              <span>🔒 Local OPSEC Vault (Skip Gemini)</span>
+              <span>🔒 Local Only (Skip AI)</span>
             </label>
             <button type="submit" class="btn btn-primary" id="btn-submit-dump">Archive Item</button>
           </div>
@@ -172,12 +172,12 @@
           <label class="field-label" for="insp-summary">One-Line Summary</label>
           <input type="text" id="insp-summary" class="input-text">
 
-          <label class="field-label" for="insp-note">Journalist Notes</label>
+          <label class="field-label" for="insp-note">Notes</label>
           <textarea id="insp-note" rows="8"></textarea>
 
           <label class="checkbox-label">
             <input type="checkbox" id="insp-sensitive">
-            <span>🔒 Mark as Sensitive / Local OPSEC Vault</span>
+            <span>🔒 Keep Local Only (Skip External AI)</span>
           </label>
 
           <div class="inspector-actions">

@@ -32,7 +32,7 @@ def default_telegram_api_caller(
         method="POST",
         headers={
             "Content-Type": "application/json; charset=utf-8",
-            "User-Agent": "PiSecArchiver/0.1",
+            "User-Agent": "PiArchiver/0.1",
         },
     )
     with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
@@ -48,7 +48,7 @@ def default_telegram_file_downloader(
     req = urllib.request.Request(
         url,
         method="GET",
-        headers={"User-Agent": "PiSecArchiver/0.1"},
+        headers={"User-Agent": "PiArchiver/0.1"},
     )
     digest = hashlib.sha256()
     total = 0
@@ -323,10 +323,10 @@ class TelegramBotWorker:
     def _format_help(self) -> str:
         cats = ", ".join(self.config.categories)
         return (
-            "🗂 Pi Sec Archiver\n\n"
-            "• Send any note, news link, PDF, DOC/DOCX, or PNG to file & index it.\n"
-            "• OPSEC mode: add `#local` or start with `/vault ...` to bypass Gemini & URL fetching.\n"
-            "• Manual category override: include `#<category>` (e.g. `#breaches` or `#malware`).\n"
+            "🗂 Pi Archiver\n\n"
+            "• Send any note, link, PDF, document, or image to file & index it.\n"
+            "• Private mode: add `#local` or start with `/vault ...` to skip external AI & URL probes.\n"
+            "• Manual folder override: include `#<folder>` (e.g. `#articles` or `#tech`).\n"
             f"• Categories: {cats}\n\n"
             "Commands:\n"
             "/status — SD card free space & archive counts\n"
@@ -349,7 +349,7 @@ class TelegramBotWorker:
             for cat in self.config.categories
         ]
         lines = [
-            "📊 Pi Sec Archiver Status",
+            "📊 Pi Archiver Status",
             f"SD Free: {disk.free_mb:.1f} MiB / {disk.total_mb:.1f} MiB ({disk.used_pct:.1f}% used)",
             f"Total Items: {stats['total_items']} (🔒 Vault: {stats['sensitive_items']}, Fallback: {stats['fallback_items']})",
             f"Classifier: {ai_mode}",

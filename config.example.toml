@@ -1,18 +1,18 @@
-# Pi Sec Archiver — Configuration
-# Copy to `config.toml` and chmod 600 on your Raspberry Pi 2.
+# Pi Archiver — Configuration
+# Copy to `config.toml` and chmod 600 on your Raspberry Pi.
 
 [storage]
-# Change this single path later (e.g. "/mnt/usb-vault/data") if you plug in a USB drive.
+# Change this single path later (e.g. "/mnt/usb-archive/data") if you plug in a USB drive.
 data_dir = "./data"
 
-# Fixed editorial taxonomy. Folders with these exact names are maintained under data_dir.
+# Fixed folder categories. Folders with these exact names are maintained under data_dir.
+# Customise freely to match your own workflow.
 categories = [
-  "privacy",
-  "data-rights",
-  "breaches",
-  "journalism-safety",
-  "malware",
-  "security-tooling",
+  "notes",
+  "articles",
+  "documents",
+  "tech",
+  "reference",
   "inbox",
 ]
 default_category = "inbox"
@@ -31,7 +31,7 @@ url_fetch_timeout_sec = 5
 # Do NOT port-forward this port on your home router.
 host = "0.0.0.0"
 port = 8080
-username = "journalist"
+username = "admin"
 password = "CHANGE_ME_TO_A_STRONG_LAN_PASSWORD"
 
 [telegram]
@@ -51,7 +51,7 @@ model = "gemini-2.5-flash"
 timeout_sec = 12
 
 [opsec]
-# Any note, link, or file caption containing one of these tokens is marked Sensitive:
+# Any note, link, or file caption containing one of these tokens is marked Local-Only:
 # 1) Never sent to Gemini
-# 2) Never triggers outbound HTTP title-fetching on shared URLs (blocks canary URL leaks)
+# 2) Never triggers outbound HTTP title-fetching on shared URLs
 markers = ["#local", "/vault", "#vault", "/local"]

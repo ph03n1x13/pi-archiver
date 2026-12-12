@@ -1,4 +1,4 @@
-/* Vanilla JS controller for Pi Sec Archiver (zero external dependencies) */
+/* Vanilla JS controller for Pi Archiver (zero external dependencies) */
 (function () {
   "use strict";
 
@@ -203,7 +203,7 @@
   function updateFilterBar() {
     const activeParts = [];
     if (state.view === "category") activeParts.push(`category:${state.category}`);
-    if (state.view === "sensitive") activeParts.push("🔒 OPSEC Vault");
+    if (state.view === "sensitive") activeParts.push("🔒 Local Vault");
     if (state.view === "fallback") activeParts.push("AI fallback");
     if (state.tag) activeParts.push(`#${state.tag}`);
     if (state.itemType) activeParts.push(`type:${state.itemType}`);
