@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>Pi Archiver</title>
-  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" id="favicon-link">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <img src="/static/logo.svg" alt="Pi Archiver logo" class="brand-logo" width="38" height="38">
+        <img src="/static/logo.svg" alt="Pi Archiver logo" class="brand-logo" id="brand-logo" width="38" height="38">
         <div class="brand-text">
           <div class="brand-title">Pi Archiver</div>
           <div class="brand-sub" id="status-pills">Loading...</div>
@@ -81,6 +81,9 @@
           <option value="note">Notes</option>
           <option value="file">Files / Docs</option>
         </select>
+        <button class="btn btn-secondary" id="btn-appearance" type="button" title="Theme &amp; font settings">
+          ◐ Appearance
+        </button>
         <button class="btn btn-primary" id="btn-toggle-composer">+ Quick Dump</button>
       </header>
 
@@ -200,6 +203,100 @@
         </details>
       </div>
     </aside>
+  </div>
+
+  <!-- Appearance Modal -->
+  <div class="modal-backdrop hidden" id="appearance-modal" role="dialog" aria-modal="true" aria-labelledby="appearance-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="appearance-title">Appearance</h2>
+        <button class="btn-icon" id="btn-close-appearance" type="button" aria-label="Close appearance settings">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-label">Theme</div>
+        <div class="theme-grid" id="theme-grid">
+          <button type="button" class="choice-card" data-theme-choice="90s">
+            <span class="theme-swatch swatch-90s" aria-hidden="true">
+              <span class="sw-side"></span>
+              <span class="sw-body"><span class="sw-line"></span><span class="sw-pill"></span></span>
+            </span>
+            <span class="choice-title">90s</span>
+            <span class="choice-desc">CRT grid &amp; muted green</span>
+          </button>
+
+          <button type="button" class="choice-card" data-theme-choice="matrix">
+            <span class="theme-swatch swatch-matrix" aria-hidden="true">
+              <span class="sw-side"></span>
+              <span class="sw-body"><span class="sw-line"></span><span class="sw-pill"></span></span>
+            </span>
+            <span class="choice-title">Matrix</span>
+            <span class="choice-desc">Digital rain &amp; neon phosphor</span>
+          </button>
+
+          <button type="button" class="choice-card" data-theme-choice="light">
+            <span class="theme-swatch swatch-light" aria-hidden="true">
+              <span class="sw-side"></span>
+              <span class="sw-body"><span class="sw-line"></span><span class="sw-pill"></span></span>
+            </span>
+            <span class="choice-title">Light</span>
+            <span class="choice-desc">Crisp neutral paper</span>
+          </button>
+
+          <button type="button" class="choice-card" data-theme-choice="dark">
+            <span class="theme-swatch swatch-dark" aria-hidden="true">
+              <span class="sw-side"></span>
+              <span class="sw-body"><span class="sw-line"></span><span class="sw-pill"></span></span>
+            </span>
+            <span class="choice-title">Dark</span>
+            <span class="choice-desc">Low-glare slate workspace</span>
+          </button>
+
+          <button type="button" class="choice-card" data-theme-choice="system">
+            <span class="theme-swatch swatch-system" aria-hidden="true">
+              <span class="sw-half-light"></span>
+              <span class="sw-half-dark"></span>
+            </span>
+            <span class="choice-title">System</span>
+            <span class="choice-desc">Follow OS preference</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-label">Font Family</div>
+        <div class="font-grid" id="font-grid">
+          <button type="button" class="choice-card" data-font-choice="system">
+            <span class="font-sample font-sample-system">Aa</span>
+            <span class="choice-title">System Sans</span>
+            <span class="choice-desc">OS native · Clean UI</span>
+          </button>
+
+          <button type="button" class="choice-card" data-font-choice="literata">
+            <span class="font-sample font-sample-literata">Aa</span>
+            <span class="choice-title">Literata</span>
+            <span class="choice-desc">Editorial serif · Easy reading</span>
+          </button>
+
+          <button type="button" class="choice-card" data-font-choice="consolas">
+            <span class="font-sample font-sample-consolas">Aa</span>
+            <span class="choice-title">Consolas</span>
+            <span class="choice-desc">Crisp mono · Technical</span>
+          </button>
+
+          <button type="button" class="choice-card" data-font-choice="humanist">
+            <span class="font-sample font-sample-humanist">Aa</span>
+            <span class="choice-title">Humanist</span>
+            <span class="choice-desc">Warm sans · Balanced copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-reset-appearance">Reset to Defaults</button>
+        <span class="modal-hint">Applies immediately · Saved in this browser</span>
+      </div>
+    </div>
   </div>
 
   <script src="/static/app.js"></script>
