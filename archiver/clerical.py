@@ -406,12 +406,9 @@ def render_markdown(item: dict[str, Any]) -> str:
     return "\n".join(frontmatter_lines)
 
 
-def parse_markdown_file(md_path: Path) -> dict[str, Any] | None:
-    """Parse frontmatter + ## Notes section back from an on-disk Markdown entry."""
-    try:
-        content = md_path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+def parse_markdown_text(content: str) -> dict[str, Any] | None:
+    """Parse frontmatter + ## Notes section from Markdown text (tolerates UTF-8 BOM & CRLF)."""
+    content = content.lstrip("\ufeff").replace("\r\n", "\n")
     if not content.startswith("---\n"):
         return None
     end_idx = content.find("\n---\n", 4)
@@ -447,6 +444,15 @@ def parse_markdown_file(md_path: Path) -> dict[str, Any] | None:
 
     meta["note"] = note
     return meta
+
+
+def parse_markdown_file(md_path: Path) -> dict[str, Any] | None:
+    """Parse frontmatter + ## Notes section back from an on-disk Markdown entry."""
+    try:
+        content = md_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return parse_markdown_text(content)
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -1022,6 +1028,48 @@ class ArchiveService:
                     removed += 1
 
         return {"added": added, "updated": updated, "removed": removed}
+
+    def export_archive(
+        self,
+        dest_zip_path: Path | None = None,
+        *,
+        query: str = "",
+        category: str = "",
+        tag: str = "",
+        item_type: str = "",
+        sensitive: bool | None = None,
+        ai_status: str = "",
+        include_sensitive: bool = True,
+    ) -> dict[str, Any]:
+        """Stream matching items, Markdown files, and attachments into a portable .zip bundle."""
+        from archiver.bundle import export_archive_bundle
+
+        return export_archive_bundle(
+            self,
+            dest_zip_path=dest_zip_path,
+            query=query,
+            category=category,
+            tag=tag,
+            item_type=item_type,
+            sensitive=sensitive,
+            ai_status=ai_status,
+            include_sensitive=include_sensitive,
+        )
+
+    def import_archive(
+        self,
+        archive_path: Path,
+        *,
+        conflict_mode: str = "skip",
+    ) -> dict[str, Any]:
+        """Import a .zip bundle (or .json manifest) strictly locally with 64 KiB streaming."""
+        from archiver.bundle import import_archive_bundle
+
+        return import_archive_bundle(
+            self,
+            archive_path=archive_path,
+            conflict_mode=conflict_mode,
+        )
 
     @staticmethod
     def _fallback_url_title(url: str, note_body: str) -> str:

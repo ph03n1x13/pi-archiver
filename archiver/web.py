@@ -168,6 +168,9 @@ class ArchiverRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/items":
             self._handle_list_items(query)
             return
+        if path == "/api/archive/export":
+            self._handle_export_archive(query)
+            return
         if m := re.fullmatch(r"/api/items/(\d+)", path):
             self._handle_get_item(int(m.group(1)))
             return
@@ -194,6 +197,9 @@ class ArchiverRequestHandler(BaseHTTPRequestHandler):
             if path == "/api/reindex":
                 summary = self.app_server.service.reindex_from_disk()
                 self._send_json(HTTPStatus.OK, {"ok": True, "summary": summary})
+                return
+            if path == "/api/archive/import":
+                self._handle_import_archive(query)
                 return
             if m := re.fullmatch(r"/api/items/(\d+)/reclassify", path):
                 self._handle_reclassify(int(m.group(1)))
@@ -492,3 +498,110 @@ class ArchiverRequestHandler(BaseHTTPRequestHandler):
         with file_abs.open("rb") as fh:
             while chunk := fh.read(65536):
                 self.wfile.write(chunk)
+
+    def _handle_export_archive(self, query: dict[str, list[str]]) -> None:
+        """Stream a portable .zip archive bundle in 64 KiB chunks."""
+        svc = self.app_server.service
+
+        def first(key: str, default: str = "") -> str:
+            vals = query.get(key)
+            return vals[0] if vals else default
+
+        sens_raw = first("sensitive").lower()
+        sensitive: bool | None = None
+        if sens_raw in ("1", "true"):
+            sensitive = True
+        elif sens_raw in ("0", "false"):
+            sensitive = False
+
+        inc_raw = first("include_sensitive", "1").lower()
+        include_sensitive = inc_raw not in ("0", "false", "no")
+
+        tmp_zip: Path | None = None
+        try:
+            export_res = svc.export_archive(
+                dest_zip_path=None,
+                query=first("q"),
+                category=first("category"),
+                tag=first("tag"),
+                item_type=first("type"),
+                sensitive=sensitive,
+                ai_status=first("ai_status"),
+                include_sensitive=include_sensitive,
+            )
+            tmp_zip = Path(export_res["zip_path"])
+            safe_name = str(export_res["filename"]).replace('"', "_")
+            size = tmp_zip.stat().st_size
+
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Length", str(size))
+            self.send_header(
+                "Content-Disposition", f'attachment; filename="{safe_name}"'
+            )
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Archive-Item-Count", str(export_res["item_count"]))
+            self.send_header(
+                "X-Archive-Attachment-Count", str(export_res["attachment_count"])
+            )
+            self._send_common_security_headers(is_file_download=True)
+            self.end_headers()
+
+            with tmp_zip.open("rb") as fh:
+                try:
+                    tmp_zip.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                while chunk := fh.read(65536):
+                    self.wfile.write(chunk)
+        except ValueError as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+        except OSError as exc:
+            self._send_json(HTTPStatus.INSUFFICIENT_STORAGE, {"error": str(exc)})
+        finally:
+            if tmp_zip is not None:
+                tmp_zip.unlink(missing_ok=True)
+
+    def _handle_import_archive(self, query: dict[str, list[str]]) -> None:
+        """Stream an uploaded .zip / .json archive in 64 KiB chunks and import locally."""
+        svc = self.app_server.service
+        cfg = self.app_server.config
+
+        content_length = int(self.headers.get("Content-Length") or 0)
+        if content_length <= 0:
+            raise ValueError("Empty archive upload.")
+
+        max_archive_mb = max(cfg.max_upload_mb * 4, 256)
+        if content_length > max_archive_mb * 1024 * 1024:
+            raise ValueError(
+                f"Archive exceeds {max_archive_mb} MiB import upload ceiling."
+            )
+
+        disk = svc.get_disk_status(incoming_bytes=content_length * 2 + 65536)
+        if not disk.allowed:
+            raise OSError(disk.warning)
+
+        conflict_mode = ""
+        if "conflict" in query and query["conflict"]:
+            conflict_mode = query["conflict"][0].strip().lower()
+        if not conflict_mode:
+            conflict_mode = (
+                (self.headers.get("X-Conflict-Mode") or "skip").strip().lower()
+            )
+
+        tmp_path = svc.create_temp_path(".import")
+        remaining = content_length
+        try:
+            with tmp_path.open("wb") as out:
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    remaining -= len(chunk)
+
+            summary = svc.import_archive(tmp_path, conflict_mode=conflict_mode)
+            tmp_path.unlink(missing_ok=True)
+            self._send_json(HTTPStatus.OK, {"ok": True, "summary": summary})
+        finally:
+            tmp_path.unlink(missing_ok=True)

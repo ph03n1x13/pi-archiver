@@ -81,6 +81,9 @@
           <option value="note">Notes</option>
           <option value="file">Files / Docs</option>
         </select>
+        <button class="btn btn-secondary" id="btn-archive" type="button" title="Export or import archive (.zip)">
+          ⇅ Archive
+        </button>
         <button class="btn btn-secondary" id="btn-appearance" type="button" title="Theme &amp; font settings">
           ◐ Appearance
         </button>
@@ -296,6 +299,80 @@
         <button type="button" class="btn btn-secondary" id="btn-reset-appearance">Reset to Defaults</button>
         <span class="modal-hint">Applies immediately · Saved in this browser</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Archive Export & Import Modal -->
+  <div class="modal-backdrop hidden" id="archive-modal" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h2 id="archive-modal-title">Archive — Export &amp; Import</h2>
+        <button class="btn-icon" id="btn-close-archive" type="button" aria-label="Close archive modal">&times;</button>
+      </div>
+
+      <!-- Export Section -->
+      <div class="modal-section archive-box">
+        <div class="modal-section-label">Export Portable Bundle (.zip)</div>
+        <div class="archive-scope-grid" id="export-scope-grid">
+          <button type="button" class="choice-card active" data-export-scope="full" aria-pressed="true">
+            <span class="choice-title">Full Archive</span>
+            <span class="choice-desc" id="export-full-desc">All folders, notes, links &amp; attachments</span>
+          </button>
+          <button type="button" class="choice-card" data-export-scope="filtered" aria-pressed="false">
+            <span class="choice-title">Current View / Filter</span>
+            <span class="choice-desc" id="export-filtered-desc">Matches active view</span>
+          </button>
+        </div>
+
+        <div class="archive-export-controls">
+          <label class="checkbox-label vault-toggle">
+            <input type="checkbox" id="export-include-sensitive" checked>
+            <span id="export-vault-label">🔒 Include Local Vault (#local) items</span>
+          </label>
+          <button type="button" class="btn btn-primary" id="btn-export-archive">
+            ⤓ Download Archive (.zip)
+          </button>
+        </div>
+        <div class="modal-hint">
+          Exports <code>manifest.json</code> plus plain <code>&lt;folder&gt;/&lt;YYYY-MM&gt;/</code> Markdown &amp; attachment files (compatible with <em>Sync Disk Folders</em> and Obsidian). Uncheck Local Vault before sharing externally.
+        </div>
+      </div>
+
+      <!-- Import Section -->
+      <form class="modal-section archive-box" id="import-archive-form">
+        <div class="modal-section-label">Import Archive (.zip or .json)</div>
+
+        <div>
+          <label class="field-label" for="import-file">Archive File (.zip bundle, zipped DATA_DIR folder, or manifest.json)</label>
+          <input
+            type="file"
+            id="import-file"
+            class="input-file"
+            accept=".zip,.json,application/zip,application/json"
+            required
+          >
+        </div>
+
+        <div class="archive-import-controls">
+          <div class="archive-conflict-wrap">
+            <label class="field-label" for="import-conflict">If Duplicate Exists (UUID / SHA-256 / URL)</label>
+            <select id="import-conflict" class="input-select">
+              <option value="skip">Skip existing items (keep current untouched)</option>
+              <option value="overwrite">Update / overwrite matching items</option>
+              <option value="duplicate">Import duplicates as new copies</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary" id="btn-import-archive">
+            ⤒ Import Archive
+          </button>
+        </div>
+
+        <div class="modal-hint">
+          Runs 100% locally (never calls Gemini or probes URLs). Unconfigured folders are placed in <code id="import-default-cat">inbox</code> and preserved as tags.
+        </div>
+
+        <div class="archive-result hidden" id="import-result" role="status"></div>
+      </form>
     </div>
   </div>
 

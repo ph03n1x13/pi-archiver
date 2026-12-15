@@ -12,6 +12,7 @@ Built to put old hardware (like an old Raspberry Pi 2 with an 8 GB SD card) back
 - **Automatic filing:** Local scripts file everything into plain folders on your Pi. An optional free Gemini API key is used only to pick categories and tags.
 - **Private mode:** Include `#local` or `/vault` to keep sensitive items strictly on your device without calling external AI.
 - **Browse at home:** Use the password-protected Web UI on your home Wi-Fi to search, edit notes, upload files, or move items between folders.
+- **Portable export & import:** Export your full archive or filtered folders (with an option to exclude `#local` vault items) as a `.zip` bundle, and import across Pi Archiver systems via the Web UI (`⇅ Archive`) or CLI (`--export` / `--import`).
 - **Themes & fonts:** Switch between `90s`, `Matrix`, `Light`, `Dark`, and `System themes` with readable offline font options.
 
 ![Pi Archiver Web UI themes](docs/themes.svg)

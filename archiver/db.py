@@ -204,6 +204,7 @@ class ArchiveDB:
 
     def update_item(self, item_id: int, updates: dict[str, Any]) -> dict[str, Any] | None:
         allowed_cols = {
+            "item_type",
             "category",
             "title",
             "summary",
@@ -213,9 +214,14 @@ class ArchiveDB:
             "file_name",
             "file_rel_path",
             "md_rel_path",
+            "mime_type",
+            "file_size",
+            "sha256",
             "tags",
             "is_sensitive",
             "ai_status",
+            "source",
+            "created_at",
             "updated_at",
         }
         assignments: list[str] = []
@@ -228,6 +234,8 @@ class ArchiveDB:
                 val = json.dumps(val or [], ensure_ascii=False)
             elif key == "is_sensitive":
                 val = 1 if val else 0
+            elif key == "file_size":
+                val = int(val or 0)
             assignments.append(f"{key} = ?")
             params.append(val)
 
@@ -297,20 +305,17 @@ class ArchiveDB:
             ).fetchall()
             return [dict(r) for r in rows]
 
-    def search_items(
+    def _build_filter_sql(
         self,
+        *,
         query: str = "",
         category: str = "",
         tag: str = "",
         item_type: str = "",
         sensitive: bool | None = None,
         ai_status: str = "",
-        limit: int = 50,
-        offset: int = 0,
-    ) -> tuple[list[dict[str, Any]], int]:
-        limit = max(1, min(int(limit), 200))
-        offset = max(0, int(offset))
-
+        include_sensitive: bool = True,
+    ) -> tuple[str, str, list[Any], bool]:
         where_clauses: list[str] = []
         params: list[Any] = []
         join_fts = False
@@ -327,7 +332,13 @@ class ArchiveDB:
         if item_type:
             where_clauses.append("items.item_type = ?")
             params.append(item_type)
-        if sensitive is not None:
+        if not include_sensitive:
+            # Hard OPSEC filter when exporting non-sensitive archives
+            if sensitive is True:
+                where_clauses.append("1 = 0")
+            else:
+                where_clauses.append("items.is_sensitive = 0")
+        elif sensitive is not None:
             where_clauses.append("items.is_sensitive = ?")
             params.append(1 if sensitive else 0)
         if ai_status:
@@ -345,6 +356,31 @@ class ArchiveDB:
             else "FROM items"
         )
         where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+        return from_sql, where_sql, params, join_fts
+
+    def search_items(
+        self,
+        query: str = "",
+        category: str = "",
+        tag: str = "",
+        item_type: str = "",
+        sensitive: bool | None = None,
+        ai_status: str = "",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[dict[str, Any]], int]:
+        limit = max(1, min(int(limit), 200))
+        offset = max(0, int(offset))
+
+        from_sql, where_sql, params, join_fts = self._build_filter_sql(
+            query=query,
+            category=category,
+            tag=tag,
+            item_type=item_type,
+            sensitive=sensitive,
+            ai_status=ai_status,
+            include_sensitive=True,
+        )
         order_sql = (
             "ORDER BY bm25(items_fts), items.created_at DESC"
             if join_fts
@@ -363,6 +399,33 @@ class ArchiveDB:
                 [*params, limit, offset],
             ).fetchall()
             return [_row_to_dict(r) for r in rows if r is not None], total
+
+    def list_items_for_export(
+        self,
+        *,
+        query: str = "",
+        category: str = "",
+        tag: str = "",
+        item_type: str = "",
+        sensitive: bool | None = None,
+        ai_status: str = "",
+        include_sensitive: bool = True,
+    ) -> list[dict[str, Any]]:
+        from_sql, where_sql, params, _ = self._build_filter_sql(
+            query=query,
+            category=category,
+            tag=tag,
+            item_type=item_type,
+            sensitive=sensitive,
+            ai_status=ai_status,
+            include_sensitive=include_sensitive,
+        )
+        with self.lock:
+            rows = self._conn.execute(
+                f"SELECT items.* {from_sql} {where_sql} ORDER BY items.created_at ASC, items.id ASC",
+                params,
+            ).fetchall()
+            return [d for r in rows if (d := _row_to_dict(r)) is not None]
 
     def get_stats(self, categories: list[str]) -> dict[str, Any]:
         with self.lock:

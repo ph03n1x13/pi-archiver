@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from pathlib import Path
 import signal
 import sys
 import threading
@@ -26,10 +27,41 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Path to config.toml (default: ./config.toml or $ARCHIVER_CONFIG)",
     )
-    parser.add_argument(
+    action_group = parser.add_mutually_exclusive_group()
+    action_group.add_argument(
         "--reindex",
         action="store_true",
         help="Reconcile on-disk Markdown folders into SQLite and exit",
+    )
+    action_group.add_argument(
+        "--export",
+        dest="export_path",
+        metavar="ZIP_PATH",
+        default=None,
+        help="Export archive bundle (.zip) to ZIP_PATH and exit",
+    )
+    action_group.add_argument(
+        "--import",
+        dest="import_path",
+        metavar="ARCHIVE_PATH",
+        default=None,
+        help="Import archive bundle (.zip or .json) from ARCHIVE_PATH and exit",
+    )
+    parser.add_argument(
+        "--category",
+        default="",
+        help="Optional category filter when used with --export",
+    )
+    parser.add_argument(
+        "--exclude-sensitive",
+        action="store_true",
+        help="Exclude #local / sensitive vault items when used with --export",
+    )
+    parser.add_argument(
+        "--conflict",
+        default="skip",
+        choices=["skip", "overwrite", "duplicate"],
+        help="Duplicate resolution strategy for --import (default: skip)",
     )
     parser.add_argument(
         "--log-level",
@@ -71,6 +103,49 @@ def main(argv: list[str] | None = None) -> int:
         )
         db.close()
         return 0
+
+    if args.export_path:
+        try:
+            res = service.export_archive(
+                dest_zip_path=Path(args.export_path),
+                category=args.category.strip(),
+                include_sensitive=not args.exclude_sensitive,
+            )
+            for warn in res["warnings"]:
+                log.warning(warn)
+            log.info(
+                "Export complete: %s (items=%d, attachments=%d)",
+                res["zip_path"],
+                res["item_count"],
+                res["attachment_count"],
+            )
+            return 0
+        except Exception as exc:
+            log.error("Export failed: %s", exc)
+            return 1
+        finally:
+            db.close()
+
+    if args.import_path:
+        try:
+            summary = service.import_archive(
+                Path(args.import_path),
+                conflict_mode=args.conflict,
+            )
+            for warn in summary["warnings"]:
+                log.warning(warn)
+            log.info(
+                "Import complete: added=%d updated=%d skipped=%d",
+                summary["added"],
+                summary["updated"],
+                summary["skipped"],
+            )
+            return 0
+        except Exception as exc:
+            log.error("Import failed: %s", exc)
+            return 1
+        finally:
+            db.close()
 
     bot = TelegramBotWorker(config, service)
     httpd = ArchiverHTTPServer((config.web_host, config.web_port), config, service)

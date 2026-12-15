@@ -21,6 +21,7 @@
     offset: 0,
     total: 0,
     selectedId: null,
+    exportScope: "full", // 'full' | 'filtered'
   };
 
   const appearance = {
@@ -285,7 +286,7 @@
     updateFilterBar();
   }
 
-  function updateFilterBar() {
+  function getActiveFilterParts() {
     const activeParts = [];
     if (state.view === "category") activeParts.push(`category:${state.category}`);
     if (state.view === "sensitive") activeParts.push("🔒 Local Vault");
@@ -293,6 +294,62 @@
     if (state.tag) activeParts.push(`#${state.tag}`);
     if (state.itemType) activeParts.push(`type:${state.itemType}`);
     if (state.query) activeParts.push(`search:"${state.query}"`);
+    return activeParts;
+  }
+
+  function syncArchiveModalSummary() {
+    const boot = window._lastBootstrap || {};
+    const stats = boot.stats || {};
+    const totalAll = Number(stats.total_items || 0);
+    const totalVault = Number(stats.sensitive_items || 0);
+    const includeSens = el("export-include-sensitive")?.checked ?? true;
+
+    const defaultCatEl = el("import-default-cat");
+    if (defaultCatEl) {
+      defaultCatEl.textContent = boot.default_category || "inbox";
+    }
+
+    const vaultLabel = el("export-vault-label");
+    if (vaultLabel) {
+      vaultLabel.textContent = `🔒 Include Local Vault (#local) items (${totalVault})`;
+    }
+
+    const fullCount = includeSens ? totalAll : Math.max(0, totalAll - totalVault);
+    const fullDesc = el("export-full-desc");
+    if (fullDesc) {
+      fullDesc.textContent = `${fullCount} item${fullCount === 1 ? "" : "s"} across all folders`;
+    }
+
+    const activeParts = getActiveFilterParts();
+    const filtDesc = el("export-filtered-desc");
+    if (filtDesc) {
+      if (state.view === "sensitive" && !includeSens) {
+        filtDesc.textContent = "0 items (Local Vault excluded below)";
+      } else if (activeParts.length === 0) {
+        filtDesc.textContent = `No active filter (${fullCount} item${fullCount === 1 ? "" : "s"})`;
+      } else {
+        filtDesc.textContent = `${activeParts.join(" · ")} (${state.total} matched)`;
+      }
+    }
+
+    document.querySelectorAll("[data-export-scope]").forEach((btn) => {
+      const active = btn.dataset.exportScope === state.exportScope;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    const exportBtn = el("btn-export-archive");
+    if (exportBtn) {
+      const emptyVaultConflict =
+        state.exportScope === "filtered" &&
+        state.view === "sensitive" &&
+        !includeSens;
+      exportBtn.disabled = emptyVaultConflict;
+    }
+  }
+
+  function updateFilterBar() {
+    const activeParts = getActiveFilterParts();
 
     const prefix = activeParts.length ? `Filtered (${activeParts.join(" · ")}) — ` : "";
     el("results-summary").textContent = `${prefix}${state.total} item${state.total === 1 ? "" : "s"}`;
@@ -303,6 +360,7 @@
     el("page-indicator").textContent = `Page ${page} of ${totalPages}`;
     el("btn-prev").disabled = state.offset <= 0;
     el("btn-next").disabled = state.offset + PAGE_SIZE >= state.total;
+    syncArchiveModalSummary();
   }
 
   function renderItemList(items) {
@@ -479,20 +537,151 @@
       }, 200);
     });
 
-    // '/' keyboard shortcut & Escape to close Appearance modal
+    // '/' keyboard shortcut & Escape to close modals
     document.addEventListener("keydown", (e) => {
-      const modal = el("appearance-modal");
-      if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
-        modal.classList.add("hidden");
-        return;
+      const appearanceModal = el("appearance-modal");
+      const archiveModal = el("archive-modal");
+      if (e.key === "Escape") {
+        if (appearanceModal && !appearanceModal.classList.contains("hidden")) {
+          appearanceModal.classList.add("hidden");
+          return;
+        }
+        if (archiveModal && !archiveModal.classList.contains("hidden")) {
+          archiveModal.classList.add("hidden");
+          return;
+        }
       }
+      const noModalOpen =
+        (!appearanceModal || appearanceModal.classList.contains("hidden")) &&
+        (!archiveModal || archiveModal.classList.contains("hidden"));
       if (
         e.key === "/" &&
-        modal?.classList.contains("hidden") &&
+        noModalOpen &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
       ) {
         e.preventDefault();
         el("search-input").focus();
+      }
+    });
+
+    // Archive Export & Import modal
+    const archiveModal = el("archive-modal");
+    el("btn-archive").addEventListener("click", () => {
+      // Default to 'filtered' automatically when user has active filters, else 'full'
+      state.exportScope = getActiveFilterParts().length > 0 ? "filtered" : "full";
+      syncArchiveModalSummary();
+      archiveModal.classList.remove("hidden");
+    });
+    el("btn-close-archive").addEventListener("click", () => {
+      archiveModal.classList.add("hidden");
+    });
+    archiveModal.addEventListener("click", (e) => {
+      if (e.target === archiveModal) {
+        archiveModal.classList.add("hidden");
+      }
+    });
+
+    document.querySelectorAll("[data-export-scope]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.exportScope = btn.dataset.exportScope === "filtered" ? "filtered" : "full";
+        syncArchiveModalSummary();
+      });
+    });
+
+    el("export-include-sensitive").addEventListener("change", () => {
+      syncArchiveModalSummary();
+    });
+
+    el("btn-export-archive").addEventListener("click", () => {
+      const params = new URLSearchParams();
+      const includeSens = el("export-include-sensitive").checked;
+      params.set("include_sensitive", includeSens ? "1" : "0");
+
+      if (state.exportScope === "filtered") {
+        if (state.query) params.set("q", state.query);
+        if (state.itemType) params.set("type", state.itemType);
+        if (state.tag) params.set("tag", state.tag);
+        if (state.view === "category" && state.category) {
+          params.set("category", state.category);
+        } else if (state.view === "sensitive") {
+          params.set("sensitive", "1");
+        } else if (state.view === "fallback") {
+          params.set("ai_status", "fallback");
+        }
+      }
+
+      const link = document.createElement("a");
+      link.href = `/api/archive/export?${params.toString()}`;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("Streaming archive bundle (.zip) download...");
+    });
+
+    el("import-archive-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = el("import-file");
+      const file = fileInput.files[0];
+      const conflict = el("import-conflict").value;
+      const btn = el("btn-import-archive");
+      const resultBox = el("import-result");
+
+      if (!file) {
+        showToast("Choose a .zip or .json archive file to import.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Importing...";
+      resultBox.classList.add("hidden");
+      resultBox.classList.remove("error");
+      resultBox.innerHTML = "";
+
+      try {
+        const res = await apiJson(
+          `/api/archive/import?conflict=${encodeURIComponent(conflict)}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": file.type || "application/octet-stream",
+              "X-Conflict-Mode": conflict,
+            },
+            body: file,
+          }
+        );
+
+        const s = res.summary || {};
+        const summaryLine = document.createElement("div");
+        summaryLine.textContent = `Import complete: +${s.added || 0} added · ~${s.updated || 0} updated · =${s.skipped || 0} skipped.`;
+        resultBox.appendChild(summaryLine);
+
+        if (Array.isArray(s.warnings) && s.warnings.length > 0) {
+          const ul = document.createElement("ul");
+          ul.className = "archive-warnings";
+          for (const w of s.warnings) {
+            const li = document.createElement("li");
+            li.textContent = String(w);
+            ul.appendChild(li);
+          }
+          resultBox.appendChild(ul);
+        }
+
+        resultBox.classList.remove("hidden");
+        fileInput.value = "";
+        showToast(
+          `Archive imported (+${s.added || 0} added, ~${s.updated || 0} updated, =${s.skipped || 0} skipped).`
+        );
+        await refreshBootstrap();
+        await loadItems();
+      } catch (err) {
+        resultBox.textContent = `Import failed: ${err.message}`;
+        resultBox.classList.add("error");
+        resultBox.classList.remove("hidden");
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⤒ Import Archive";
       }
     });
 

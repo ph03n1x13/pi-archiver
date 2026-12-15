@@ -127,6 +127,7 @@ DATA_DIR/
 - **Relative Paths Only:** `items.md_rel_path` and `items.file_rel_path` in SQLite are always stored relative to `DATA_DIR` (e.g. `documents/2026-12/files/...`), never hardcoded absolute paths.
 - **Atomic File Writes & Moves:** Markdown files are written to `.<name>.tmp` and swapped via `os.replace()`. When you move an item from `inbox` to `tech` in the Web UI, `ArchiveService.update_item()` physically relocates both the `.md` file and any attachment under `tech/<YYYY-MM>/`, rewrites the frontmatter, prunes empty month directories, and updates SQLite inside the DB lock.
 - **SSH Reconciliation (`--reindex`):** Every `.md` file embeds a JSON-encoded YAML frontmatter header containing its `uuid`. Running `python3 main.py --reindex` (or clicking **↻ Sync Disk Folders** in the UI) scans all category folders, imports added/edited `.md` files, updates moved category paths, and cleans orphaned SQLite rows.
+- **Portable Archive Bundles (`--export` / `--import` & UI `⇅ Archive`):** Exports stream a `.zip` containing `manifest.json` alongside the exact `<category>/<YYYY-MM>/*.md` and `files/*` layout in `64 KiB` chunks (with optional exclusion of `#local` vault items). Imports accept `.zip` bundles, raw zipped `DATA_DIR` folders, or standalone `.json` manifests strictly locally—verifying attachment `SHA-256` hashes, blocking zip-slip/symlinks, resolving duplicates (`skip` / `overwrite` / `duplicate`), and mapping unconfigured folders to `default_category` (`inbox`) with tags preserved.
 
 ---
 
